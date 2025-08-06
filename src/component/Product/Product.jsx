@@ -78,8 +78,8 @@ export function Product() {
           console.log("customentyr",customEntry)
     return (
         <div className="mt-4">
-            <div className="flex w-full flex-col rounded-md bg-white shadow-2xl">
-                <div className="flex w-full flex-col items-center gap-y-4 px-4 py-6 sm:flex-row sm:justify-between sm:gap-x-6">
+            <div className="flex flex-col w-full bg-white rounded-md shadow-2xl">
+                <div className="flex flex-col gap-y-4 items-center px-4 py-6 w-full sm:flex-row sm:justify-between sm:gap-x-6">
                     <input
                         type="text"
                         placeholder="Search Product"
@@ -87,9 +87,9 @@ export function Product() {
                         onChange={handleChangeSearchTerm} // Call the function to handle search term change
                     />
 
-                    <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row sm:gap-4">
+                    <div className="flex flex-col gap-2 items-center w-full sm:w-auto sm:flex-row sm:gap-4">
                         {/* Dropdown for selecting records */}
-                        <select className="w-full rounded-md border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary sm:w-auto" onChange={(e)=>setCustomEntry(Number(e.target.value))}>
+                        <select className="p-2 w-full text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary sm:w-auto" onChange={(e)=>setCustomEntry(Number(e.target.value))}>
                             <option value="1">1</option>
                             <option value="5">5</option>
                             <option value="10">10</option>
@@ -98,7 +98,7 @@ export function Product() {
                         </select>
 
                         {/* Export Button */}
-                        <button className="flex w-full items-center gap-1 rounded-md bg-gray-200 px-4 py-2 text-sm text-gray-500 transition-all hover:shadow-xl sm:w-auto">
+                        <button className="flex gap-1 items-center px-4 py-2 w-full text-sm text-gray-500 bg-gray-200 rounded-md transition-all hover:shadow-xl sm:w-auto">
                             <span className="font-bold">
                                 <BiExport size={15} />
                             </span>
@@ -107,7 +107,7 @@ export function Product() {
 
                         {/* Add Product Button */}
                         <Link to="/productadd">
-                            <button className="flex w-full items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-white transition-all hover:shadow-xl sm:w-auto">
+                            <button className="flex gap-1 items-center px-4 py-2 w-full text-sm text-white rounded-md transition-all bg-primary hover:shadow-xl sm:w-auto">
                                 <span className="font-bold">
                                     <IoMdAdd size={15} />
                                 </span>
@@ -119,7 +119,7 @@ export function Product() {
                 <hr className="mx-2" />
 
 
-                <div className="mx-2 overflow-x-auto">
+                <div className="overflow-x-auto mx-2">
                                                    {/* Top scroll bar */}
 
  {/* Top Scrollbar */}
@@ -146,11 +146,11 @@ export function Product() {
   > 
  <div ref={tableWrapperRef}> 
 
-                   <table className="w-full min-w-max table-auto text-left">
+                   <table className="w-full min-w-max text-left table-auto">
   <thead>
     <tr>
       {TECH_HEAD.map((head) => (
-        <th key={head} className="border-blue-gray-100 border-b p-4">
+        <th key={head} className="p-4 border-b border-blue-gray-100">
           <Typography
             variant="medium"
             color="black"
@@ -173,7 +173,7 @@ export function Product() {
     ) : productData?.length <= 0 ? (
       <tr>
         <td colSpan={TECH_HEAD.length}>
-          <div className="flex justify-center items-center w-full ">
+          <div className="flex justify-center items-center w-full">
             <NoDataFound />
           </div>
         </td>
@@ -192,7 +192,7 @@ export function Product() {
           const classes = isLast ? "p-4" : "p-4 border-b border-blue-gray-50";
 
           return (
-            <tr key={index} className="border-blue-gray-50 border-b text-xs font-normal">
+            <tr key={index} className="text-xs font-normal border-b border-blue-gray-50">
               <td className="px-3 py-2 cursor-pointer" onClick={() => navigate(`/viewproduct/${id}`)}>
                 {product_name}
               </td>
@@ -201,7 +201,7 @@ export function Product() {
                 <img
                   src={(product_image && `${fielUrl}${product_image}`) || productImage}
                   alt=""
-                  className="w-23 h-12"
+                  className="h-12 w-23"
                 />
               </td>
               <td className="px-3 py-2">
@@ -213,9 +213,9 @@ export function Product() {
               </td>
               <td className="px-3 py-2">{formatDate(created_at.split("T")[0])}</td>
               <td className="relative px-3 py-2 text-center">
-                <div className="flex items-center justify-center gap-2">
-                  <Link to={`/productedit/${id}`} className="rounded-full p-2 transition hover:bg-gray-200">
-                    <PencilSquareIcon className="h-4 w-4 text-gray-500" />
+                <div className="flex gap-2 justify-center items-center">
+                  <Link to={`/productedit/${id}`} className="p-2 rounded-full transition hover:bg-gray-200">
+                    <PencilSquareIcon className="w-4 h-4 text-gray-500" />
                   </Link>
                 </div>
               </td>
@@ -230,7 +230,7 @@ export function Product() {
                     </div>
                     </div>
                 </div>
-                <div className="flex w-full items-end justify-end">
+                <div className="flex justify-end items-end w-full">
                     <Pagination
                         currentPage={pageInfo.currentPage}
                         totalPages={pageInfo.totalPages}

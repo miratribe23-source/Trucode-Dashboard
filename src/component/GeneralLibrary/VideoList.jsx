@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EllipsisVerticalIcon, PencilSquareIcon,  } from "@heroicons/react/24/solid";
-import { Typography, } from "@material-tailwind/react";
+import { EllipsisVerticalIcon, PencilSquareIcon } from "@heroicons/react/24/solid";
+import { Typography } from "@material-tailwind/react";
 import { IoMdAdd } from "react-icons/io";
 import { BiExport } from "react-icons/bi";
 import Pagination from "../UiComponents/Pagination";
@@ -13,7 +13,12 @@ import { fielUrl } from "../../config/url";
 import VideoAdd from "./VideoAdd";
 import VideoEdit from "./VideoEdit";
 import debounce from "lodash.debounce";
+import { TrashIcon } from "lucide-react";
+import Swal from "sweetalert2";
+import { deleteVideoAPI } from "../../api_services/videoServices";
+
 const TECH_HEAD = ["Name", "Description", "Action"];
+
 
 const TABLE_ROWS = [
     { name: "John Snow", email: "tej@gmail.com", mobile: 2342432434, status: "Assigned", pincode: 1213, appAccess: true },
@@ -31,10 +36,10 @@ const TABLE_ROWS = [
 const ITEMS_PER_PAGE = 8;
 
 export function VideoList() {
-         const topScrollRef = useRef(null);
-         const bottomScrollRef = useRef(null);
-         const tableWrapperRef = useRef(null);
-         const [scrollWidth, setScrollWidth] = useState("100%");
+    const topScrollRef = useRef(null);
+    const bottomScrollRef = useRef(null);
+    const tableWrapperRef = useRef(null);
+    const [scrollWidth, setScrollWidth] = useState("100%");
 
     const dispatch = useDispatch();
     const videoData = useSelector((state) => state.videos.data);
@@ -43,9 +48,8 @@ export function VideoList() {
     const [currentVideoId, setCurrentVideoId] = useState();
 
     const [openAddVideo, setOpenAddVideo] = useState(null);
-    const [openEditVideo, setOpenEditVideo] = useState(null); 
-    const[searchTerm,setSearchTerm]=useState(null);
-
+    const [openEditVideo, setOpenEditVideo] = useState(null);
+    const [searchTerm, setSearchTerm] = useState(null);
 
     // Calculate total pages
     const totalPages = Math.ceil(TABLE_ROWS.length / ITEMS_PER_PAGE);
@@ -53,21 +57,62 @@ export function VideoList() {
     // Get current page data
     const currentData = TABLE_ROWS.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
- const HandleChangeSearchTerm=(event) => {
-    console.log("serach term is hree -->",event.target.value)
-    setSearchTerm(event.target.value);
- }
+    const HandleChangeSearchTerm = (event) => {
+        console.log("serach term is hree -->", event.target.value);
+        setSearchTerm(event.target.value);
+    };
 
-const handleSearch=useCallback((query)=>{
-    if(debounce.current) clearTimeout(debounce.current);
-    debounce.current=setTimeout(()=>{
-        getAllVideosAPI(query).then((res)=>{
-             dispatch(setVideoData({ data: res.data }));
-        })
-    })
-})
+    const handleSearch = useCallback((query) => {
+        if (debounce.current) clearTimeout(debounce.current);
+        debounce.current = setTimeout(() => {
+            getAllVideosAPI(query).then((res) => {
+                dispatch(setVideoData({ data: res.data }));
+            });
+        });
+    });
 
+const handleDelete = async (id) => {
+    // Show SweetAlert2 confirmation dialog
+    const result = await Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'No, cancel!',
+        reverseButtons: true
+    });
 
+    // If confirmed, proceed to delete
+    if (result.isConfirmed) {
+        try {
+            const response = await deleteVideoAPI(id);
+            if (response.status === 200) {
+                fetchAllVideos();
+                Swal.fire({
+                    title: "Deleted!",
+                    text: "Your file has been deleted.",
+                    icon: "success",
+                });
+            } else {
+                Swal.fire({
+                    title: "Error!",
+                    text: "Error deleting video.",
+                    icon: "error",
+                });
+            }
+        } catch (error) {
+            Swal.fire({
+                title: "Error!",
+                text: "Error deleting video.",
+                icon: "error",
+            });
+        }
+    } else {
+        // User cancelled, do nothing or optionally show a message
+        // Swal.fire('Cancelled', 'Your file is safe :)', 'info');
+    }
+};
     const fetchAllVideos = async () => {
         setFetchingData(true);
         const response = await getAllVideosAPI();
@@ -79,21 +124,19 @@ const handleSearch=useCallback((query)=>{
     useEffect(() => {
         fetchAllVideos();
     }, [openAddVideo, openEditVideo]);
-    useEffect(()=>{
+    useEffect(() => {
         handleSearch(searchTerm);
+    }, [searchTerm]);
 
- 
-    },[searchTerm])
-    
-     useEffect(() => {
-                if (tableWrapperRef.current) {
-                  setScrollWidth(tableWrapperRef.current.scrollWidth);
-                }
-              }, []);
+    useEffect(() => {
+        if (tableWrapperRef.current) {
+            setScrollWidth(tableWrapperRef.current.scrollWidth);
+        }
+    }, []);
 
     return (
-        <div className="flex w-full flex-col rounded-md bg-white shadow-2xl mt-4">
-            <div className="flex w-full flex-col items-center gap-y-4 px-4 py-6 sm:flex-row sm:justify-between sm:gap-x-6">
+        <div className="flex flex-col mt-4 w-full bg-white rounded-md shadow-2xl">
+            <div className="flex flex-col gap-y-4 items-center px-4 py-6 w-full sm:flex-row sm:justify-between sm:gap-x-6">
                 <input
                     type="text"
                     placeholder="Search Video"
@@ -101,16 +144,16 @@ const handleSearch=useCallback((query)=>{
                     onChange={HandleChangeSearchTerm}
                 />
 
-                <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row sm:gap-4">
+                <div className="flex flex-col gap-2 items-center w-full sm:w-auto sm:flex-row sm:gap-4">
                     {/* Dropdown for selecting records */}
-                    <select className="w-full rounded-md border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary sm:w-auto">
+                    <select className="p-2 w-full text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary sm:w-auto">
                         <option value="10">10</option>
                         <option value="20">20</option>
                         <option value="30">30</option>
                     </select>
 
                     {/* Export Button */}
-                    <button className="flex w-full items-center gap-1 rounded-md bg-gray-200 px-4 py-2 text-sm text-gray-500 transition-all hover:shadow-xl sm:w-auto">
+                    <button className="flex gap-1 items-center px-4 py-2 w-full text-sm text-gray-500 bg-gray-200 rounded-md transition-all hover:shadow-xl sm:w-auto">
                         <span className="font-bold">
                             <BiExport size={15} />
                         </span>
@@ -119,7 +162,7 @@ const handleSearch=useCallback((query)=>{
 
                     {/* Add Video Button */}
                     <button
-                        className="flex w-full items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-white transition-all hover:shadow-xl sm:w-auto"
+                        className="flex gap-1 items-center px-4 py-2 w-full text-sm text-white rounded-md transition-all bg-primary hover:shadow-xl sm:w-auto"
                         onClick={() => {
                             setOpenAddVideo(true);
                         }}
@@ -133,128 +176,137 @@ const handleSearch=useCallback((query)=>{
             </div>
             <hr className="mx-2" />
 
-            <div className="mx-2 overflow-x-auto">
-                                                                   {/* Top scroll bar */}
+            <div className="overflow-x-auto mx-2">
+                {/* Top scroll bar */}
 
- {/* Top Scrollbar */}
-  <div
-    className="overflow-x-auto h-5"
-    ref={topScrollRef}
-    onScroll={(e) => {
-      if (bottomScrollRef.current) {
-        bottomScrollRef.current.scrollLeft = e.target.scrollLeft;
-      }
-    }}
-  >
-    <div style={{ width: scrollWidth }} />
-  </div>
-    {/* Actual scroll container */}
-    <div
-    className="overflow-x-auto"
-    ref={bottomScrollRef}
-    onScroll={(e) => {
-      if (topScrollRef.current) {
-        topScrollRef.current.scrollLeft = e.target.scrollLeft;
-      }
-    }}
-  > 
- <div ref={tableWrapperRef}> 
-
-                <table className="w-full min-w-max table-auto text-left">
-                    <thead>
-                        <tr>
-                            {TECH_HEAD.map((head) => (
-                                <th
-                                    key={head}
-                                    className="border-blue-gray-100 border-b p-4"
-                                >
-                                    <Typography
-                                        variant="medium"
-                                        color="black"
-                                        className="text-sm font-medium leading-none"
-                                    >
-                                        {head}
-                                    </Typography>
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    {!videoData && fetchingData ? (
-                        <VideoSkeleton />
-                    ) : (
-                        <>
-                            {videoData?.length <= 0 && !fetchingData ? (
-                                "No Data Found"
+                {/* Top Scrollbar */}
+                <div
+                    className="overflow-x-auto h-5"
+                    ref={topScrollRef}
+                    onScroll={(e) => {
+                        if (bottomScrollRef.current) {
+                            bottomScrollRef.current.scrollLeft = e.target.scrollLeft;
+                        }
+                    }}
+                >
+                    <div style={{ width: scrollWidth }} />
+                </div>
+                {/* Actual scroll container */}
+                <div
+                    className="overflow-x-auto"
+                    ref={bottomScrollRef}
+                    onScroll={(e) => {
+                        if (topScrollRef.current) {
+                            topScrollRef.current.scrollLeft = e.target.scrollLeft;
+                        }
+                    }}
+                >
+                    <div ref={tableWrapperRef}>
+                        <table className="w-full min-w-max text-left table-auto">
+                            <thead>
+                                <tr>
+                                    {TECH_HEAD.map((head) => (
+                                        <th
+                                            key={head}
+                                            className="p-4 border-b border-blue-gray-100"
+                                        >
+                                            <Typography
+                                                variant="medium"
+                                                color="black"
+                                                className="text-sm font-medium leading-none"
+                                            >
+                                                {head}
+                                            </Typography>
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            {!videoData && fetchingData ? (
+                                <VideoSkeleton />
                             ) : (
-                                <tbody>
-                                    {videoData &&
-                                        videoData?.map(
-                                            ({ id, video_name,video_description, video_thumbnail, video_file, status }, index) => {
-                                                const isLast = index === currentData.length - 1;
-                                                const classes = isLast ? "p-4" : "p-4 border-b border-blue-gray-50";
+                                <>
+                                    {videoData?.length <= 0 && !fetchingData ? (
+                                        "No Data Found"
+                                    ) : (
+                                        <tbody>
+                                            {videoData &&
+                                                videoData?.map(
+                                                    ({ id, video_name, video_description, video_thumbnail, video_file, status }, index) => {
+                                                        const isLast = index === currentData.length - 1;
+                                                        const classes = isLast ? "p-4" : "p-4 border-b border-blue-gray-50";
 
-                                                return (
-                                                    <tr
-                                                        key={index}
-                                                        className="border-blue-gray-50 border-b text-xs font-normal"
-                                                    >
-                                                        <td className="py-2 pl-4">{video_name}</td>
-                                                        <td className="py-2 pl-4">{video_description}</td>
-                                                        {/* <td className="py-2 pl-4">{video_thumbnail}</td>
+                                                        return (
+                                                            <tr
+                                                                key={index}
+                                                                className="text-xs font-normal border-b border-blue-gray-50"
+                                                            >
+                                                                <td className="py-2 pl-4">{video_name}</td>
+                                                                <td className="py-2 pl-4">{video_description}</td>
+                                                                {/* <td className="py-2 pl-4">{video_thumbnail}</td>
                                                         <td className="py-2 pl-4">
                                                             <a href={`${fielUrl}${video_file}`} target="_blank">Link</a>
                                                         </td>
 
                                                         <td className="py-2 pl-4">
                                                             {status == "active" ? (
-                                                                <span className="rounded-md bg-green-200 px-2 py-1 text-xs font-semibold text-green-500">
+                                                                <span className="px-2 py-1 text-xs font-semibold text-green-500 bg-green-200 rounded-md">
                                                                     {" "}
                                                                     {status}
                                                                 </span>
                                                             ) : (
-                                                                <span className="rounded-md bg-red-200 px-2 py-1 text-xs font-semibold text-yellow-500">
+                                                                <span className="px-2 py-1 text-xs font-semibold text-yellow-500 bg-red-200 rounded-md">
                                                                     {" "}
                                                                     {status}
                                                                 </span>
                                                             )}
                                                         </td> */}
 
-                                                        <td className="relative py-2 pl-4">
-                                                            <button
-                                                                // onClick={() => setOpenMenu(openMenu === index ? null : index)}
-                                                                onClick={()=>{setCurrentVideoId(id);setOpenEditVideo(true)}}
-                                                                className="rounded-full p-2 transition hover:bg-gray-200"
-                                                            >
-                                                                <PencilSquareIcon className="h-4 w-4 text-gray-500" />
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            },
-                                        )}
-                                </tbody>
+                                                                <td className="relative py-2 pl-4">
+                                                                    <button
+                                                                        // onClick={() => setOpenMenu(openMenu === index ? null : index)}
+                                                                        onClick={() => {
+                                                                            setCurrentVideoId(id);
+                                                                            setOpenEditVideo(true);
+                                                                        }}
+                                                                        className="p-2 rounded-full transition hover:bg-gray-200"
+                                                                    >
+                                                                        <PencilSquareIcon className="w-4 h-4 text-gray-500" />
+                                                                    </button>
+
+                                                                    <button
+                                                                        onClick={() => handleDelete(id)}
+                                                                        className="p-2 rounded-full transition hover:bg-gray-200"
+                                                                    >
+                                                                        <TrashIcon className="w-4 h-4 text-gray-500" />
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        );
+                                                    },
+                                                )}
+                                        </tbody>
+                                    )}
+                                </>
                             )}
-                        </>
-                    )}
-                </table>
-                </div>
+                        </table>
+                    </div>
                 </div>
             </div>
-            <div className="flex w-full items-end justify-end">
+            <div className="flex justify-end items-end w-full">
                 <Pagination
-                currentPage={1}
+                    currentPage={1}
                     totalPages={1}
                 />
             </div>
-            <VideoAdd 
-              isOpen={openAddVideo}
-              setIsOpen={setOpenAddVideo}
+            <VideoAdd
+                isOpen={openAddVideo}
+                setIsOpen={setOpenAddVideo}
             />
             <VideoEdit
-            isOpen={openEditVideo}
-            setIsOpen={setOpenEditVideo}
-            currentVideoId={currentVideoId} 
-            setCurrentVideoId={setCurrentVideoId} 
+                isOpen={openEditVideo}
+                setIsOpen={setOpenEditVideo}
+                currentVideoId={currentVideoId}
+                setCurrentVideoId={setCurrentVideoId}
             />
             {/* <SlidingVideoAdd
                 isOpen={openAddVideo}

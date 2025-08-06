@@ -66,4 +66,22 @@ export const editVideoAPI = async (data,id) => {
         console.error("Error fetching services:", error);
 
     }
+
+
+}
+
+export const deleteVideoAPI = async (id) => {
+
+
+    console.log("Deleted Id ------------->",id)
+
+    try {
+        const response = await instance({
+            url: `/api/videos/${id}`,
+            method: "DELETE",
+        })
+        return response;
+    } catch (error) {
+        console.error("Error fetching services:", error);
+    }
 }
