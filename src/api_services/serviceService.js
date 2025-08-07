@@ -106,13 +106,16 @@ return response;
 
 
 export const deleteServiceAPI = async (id) => {
+
+   
+
     try {
         // Log the data being sent to the API for debugging purposes
         console.log("edit service API console--->", id);
 
         // Make a POST request to the edit service API endpoint with the provided data
         const response = await instance({
-            url: `/api/sub-service/${id}`, // Corrected API endpoint
+            url: `/api/service-type/${id}`, // Corrected API endpoint
             method: 'DELETE',       
         });
 
@@ -173,4 +176,5 @@ export const viewServiceAPI = async (id) => {
       return null;
     }
   };
-  
+
+

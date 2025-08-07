@@ -1,22 +1,29 @@
 import React, { useState, useRef } from "react";
 import { motion } from "framer-motion";
 
-const ProductImage = ({ data, updateData, label}) => {
-  const [image, setImage] = useState(null);
+const ProductImage = ({ data, updateData, errors = {} }) => {
+  const [image, setImage] = useState(
+    data.product_image && typeof data.product_image === "string" ? data.product_image : null
+  );
   const fileInputRef = useRef(null);
 
   const handleDrop = (event) => {
     event.preventDefault();
     event.stopPropagation();
     const file = event.dataTransfer.files[0];
-    previewImage(file);
+    handleFile(file);
   };
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
-    updateData({ "product_image": file });
+    handleFile(file);
+  };
 
-    previewImage(file);
+  const handleFile = (file) => {
+    if (file) {
+      updateData({ product_image: file });
+      previewImage(file);
+    }
   };
 
   const previewImage = (file) => {
@@ -26,28 +33,40 @@ const ProductImage = ({ data, updateData, label}) => {
         setImage(reader.result);
       };
       reader.readAsDataURL(file);
+    } else {
+      setImage(null);
     }
   };
 
   return (
-    <motion.div// Remount component on step change
-    initial={{ opacity: 0, y: 30 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -30 }}
-    transition={{ duration: 0.5 }} className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4">
-
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -30 }}
+      transition={{ duration: 0.5 }}
+      className="grid grid-cols-1 gap-4 w-full sm:grid-cols-2"
+    >
       {/* Drop Zone */}
       <div
-        className="w-full max-w-md border-2 border-dashed border-gray-300 rounded-lg p-6 flex flex-col items-center justify-center cursor-pointer transition hover:border-primary"
-        onDragOver={(e) => e.preventDefault()} // Necessary for drag-and-drop to work
-        onDragEnter={(e) => e.preventDefault()} // Prevents default behavior
-        onDrop={handleDrop} // Handles file drop
-        onClick={() => fileInputRef.current.click()} // Opens file input on click
+        className={`w-full max-w-md border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center cursor-pointer transition ${
+          errors.product_image ? "border-red-500" : "border-gray-300 hover:border-primary"
+        }`}
+        onDragOver={(e) => e.preventDefault()}
+        onDragEnter={(e) => e.preventDefault()}
+        onDrop={handleDrop}
+        onClick={() => fileInputRef.current.click()}
       >
         {image ? (
-          <img src={image} alt="Uploaded Preview" className="w-full h-60 object-cover rounded-md" />
+          <img
+            src={image}
+            alt="Uploaded Preview"
+            className="object-cover w-full h-60 rounded-md"
+          />
         ) : (
-          <p className="text-gray-500 text-center">Click or drag & drop an image to upload</p>
+          <p className="text-center text-gray-500">Click or drag & drop an image to upload</p>
+        )}
+        {errors.product_image && (
+          <div className="mt-2 text-xs text-red-600">{errors.product_image}</div>
         )}
       </div>
 
@@ -59,8 +78,6 @@ const ProductImage = ({ data, updateData, label}) => {
         ref={fileInputRef}
         onChange={handleFileChange}
       />
-
-     
     </motion.div>
   );
 };

@@ -25,12 +25,15 @@ import { setProductsData } from "../../store/productSlice/productSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllProductsAPI } from "../../api_services/productService";
 import ServiceSkeleton from "./Loaders/ServiceSkeleton";
-import { getAllServices, viewServiceAPI } from "../../api_services/serviceService";
+import { getAllServices, viewServiceAPI,deleteServiceAPI } from "../../api_services/serviceService";
+
 import { setServiceData } from "../../store/ServiceSlice/ServiceSlice";
 import { data } from "autoprefixer";
 import Serviceadd from "./Serviceadd";
 import Serviceedit from "./Serviceedit";
 import debounce from "lodash.debounce";
+import { DeleteIcon } from "lucide-react";
+import Swal from "sweetalert2";
 const TECH_HEAD = [
   "Service name",
   "Sub Service",
@@ -111,6 +114,53 @@ const HandleChangeSearchTerm=(event)=>{
   setSearchTerm(event.target.value);
 }
 
+const deleteService=async(id)=>{
+  try {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!"
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        const response = await deleteServiceAPI(id);
+
+    if (response.status === 200) {
+      // Handle success, e.g., show a success message
+      Swal.fire({
+        title: "Deleted!",
+        text: "Your file has been deleted.",
+        icon: "success"
+      });
+
+      // Refresh the service list after deletion
+      fetAllServices();
+    }
+    else{
+      Swal.fire({
+        title: "Error!",
+        text: "Failed to delete the service.",
+        icon: "error"
+      });
+    }
+  }
+})
+  } catch (error) {
+    console.error("Error deleting service:", error);
+    Swal.fire({
+      title: "Error!",
+      text: "Failed to delete the service.",
+      icon: "error"
+    })
+
+    // Handle error, e.g., show an error message
+  }
+}
+
+
 
   // Handle Edit Click - Fetch Data by ID
   const handleEditClick = async (id) => {
@@ -130,12 +180,12 @@ const HandleChangeSearchTerm=(event)=>{
   return (
     <div className="mt-4">
 
-      <div className="bg-white  flex flex-col w-full max-w-2xl shadow-2xl rounded-md">
+      <div className="flex flex-col w-full max-w-2xl bg-white rounded-md shadow-2xl">
 
-        <div className="w-full flex flex-col sm:flex-row items-center sm:justify-between gap-y-4 sm:gap-x-6 px-4 py-6 ">
+        <div className="flex flex-col gap-y-4 items-center px-4 py-6 w-full sm:flex-row sm:justify-between sm:gap-x-6">
            
 <div></div>
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 w-full sm:w-auto">
+          <div className="flex flex-col gap-2 items-center w-full sm:flex-row sm:gap-4 sm:w-auto">
              
 
 
@@ -145,7 +195,7 @@ const HandleChangeSearchTerm=(event)=>{
             <button
               onClick={() => setOpenAddServices(true)}
 
-              className="text-sm px-4 py-2 flex items-center gap-1 bg-primary text-white rounded-md hover:shadow-xl transition-all w-full sm:w-auto">
+              className="flex gap-1 items-center px-4 py-2 w-full text-sm text-white rounded-md transition-all bg-primary hover:shadow-xl sm:w-auto">
               <span className="font-bold"><IoMdAdd size={15} /></span>Add Service
             </button>
 
@@ -156,16 +206,19 @@ const HandleChangeSearchTerm=(event)=>{
 
 
         <div className="overflow-x-auto mx-2">
-          <table className="w-full min-w-max table-auto text-left ">
+          <table className="w-full min-w-max text-left table-auto">
             <thead>
               <tr>
                 {TECH_HEAD.map((head) => (
-                  <th key={head} className="border-b border-blue-gray-100  p-4">
-                    <Typography variant="medium" color="black" className="font-medium text-sm leading-none ">
+                  <th key={head} className="p-4 border-b border-blue-gray-100">
+                    <Typography variant="medium" color="black" className="text-sm font-medium leading-none">
                       {head}
                     </Typography>
+                    
                   </th>
+                  
                 ))}
+                
               </tr>
             </thead>
 
@@ -203,7 +256,7 @@ const HandleChangeSearchTerm=(event)=>{
                             </td>
 
 
-                            <td className="px-3 py-2 text-left relative">
+                            <td className="relative px-3 py-2 text-left">
 
                               <button
                                onClick={() => {
@@ -211,9 +264,15 @@ const HandleChangeSearchTerm=(event)=>{
                                 handleEditClick(id);
                               }}
                                 // onClick={() => setOpenEditservice(true)}
-                                className="p-2 rounded-full hover:bg-gray-200 transition"
+                                className="p-2 rounded-full transition hover:bg-gray-200"
                               >
                                 <PencilSquareIcon className="w-4 h-4 text-gray-500" />
+                              </button>
+
+                              <button onClick={()=>{
+                                deleteService(id)
+                              }}>
+                                <TrashIcon className="w-4 h-4 text-gray-500" />
                               </button>
 
                             </td>
@@ -228,7 +287,7 @@ const HandleChangeSearchTerm=(event)=>{
 
           </table>
         </div>
-        <div className="w-full flex items-end justify-end">
+        <div className="flex justify-end items-end w-full">
           {/* <Pagination currentPage={pageInfo.currentPage} totalPages={pageInfo.totalPages}
            onPageChange={(page)=>
                         setPageInfo(prev=>({

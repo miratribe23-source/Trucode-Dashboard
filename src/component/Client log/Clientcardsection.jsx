@@ -103,17 +103,16 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
         <div className={`transition-all duration-500 ease-in-out w-full ${collapsed ? "lg:w-[10%]" : "lg:w-[27%]"}`}>
 
             
-            <div className="relative mb-4 rounded-lg bg-white p-2 shadow-md  ">
+            <div className="relative p-2 mb-4 bg-white rounded-lg shadow-md">
                  <button
-                        className=" absolute -right-2 -top-2  btn-ghost size-6 p-1 bg-primary rounded-full
-                         text-white hover:text-primary w-8 h-8 mb-5 3xl:hidden  "
+                        className="absolute -top-2 -right-2 p-1 mb-5 w-8 h-8 text-white rounded-full btn-ghost size-6 bg-primary hover:text-primary 3xl:hidden"
                         onClick={() => setCollapsed(!collapsed)}
                     >
                         {/* <ChevronsLeft className={collapsed && "rotate-180"}  /> */}
-                        <ChevronsLeft className={`${collapsed ? "rotate-180" : ""} `} />
+                        <ChevronsLeft className={`${collapsed ? "rotate-180" : ""}`} />
 
                     </button>
-                <div className="mb-4 mt-7 flex items-center justify-between">
+                <div className="flex justify-between items-center mt-7 mb-4">
             
                 </div>
 
@@ -140,6 +139,10 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
                                 ? "bg-[#EE46BC]" // Greenish
                                 : clientLog?.status === "Resolved"
                                 ? "bg-[#7F56D9]" // Orange
+                                :clientLog?.tickets?.[0]?.ticket_status === "Unresolvable"
+                                ? "bg-[#FF5733]" // Coral
+                                :clientLog?.tickets?.[0]?.ticket_status === "Rejected"
+                                ? "bg-[#6b6b6b]" // Coral
                                 : ""
                             } relative rounded-lg px-8 py-3 text-white cursor-pointer`}
                             onClick={() => {
@@ -152,8 +155,8 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
                          
 
                           
-                             <div className="flex flex-col items-start justify-between gap-2 ">
-  <div className="flex flex-col items-center justify-center gap-1  self-center">
+                             <div className="flex flex-col gap-2 justify-between items-start">
+  <div className="flex flex-col gap-1 justify-center items-center self-center">
     <p className="text-sm font-semibold">QR ID:</p>
     <p className="text-3xl font-semibold">#{clientLog?.id}</p>
   </div>
@@ -162,8 +165,8 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
                                 
                                 
 
-                                <div className="flex w-full flex-row items-start justify-between">
-                                    <div className="flex flex-col items-start justify-start gap-1">
+                                <div className="flex flex-row justify-between items-start w-full">
+                                    <div className="flex flex-col gap-1 justify-start items-start">
                            
 
 
@@ -211,6 +214,11 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
                                 ? "bg-[#EE46BC]" // Greenish
                                 : clientLog?.status === "Resolved"
                                 ? "bg-[#7F56D9]" // Orange
+                                :clientLog?.tickets?.[0]?.ticket_status === "Unresolvable"
+                                ? "bg-[#87a8d3]" // Coral
+                                :clientLog?.tickets?.[0]?.ticket_status === "Rejected"
+                                ? "bg-[#6b6b6b]" // Coral
+
                                 : ""
                             } relative rounded-lg px-8 py-3 text-white cursor-pointer`}
                             onClick={() => {
@@ -222,17 +230,17 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
                         >
                               {/* Phone icon badge */}
                           <div className="absolute top-2 left-2 z-10">
-                            <div className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white shadow-sm ring-1 ring-white/30 backdrop-blur-sm">
+                            <div className="flex gap-1 items-center px-3 py-1 text-xs font-semibold text-white rounded-full ring-1 shadow-sm backdrop-blur-sm bg-white/20 ring-white/30">
                               <FiPhoneCall className="text-white" />
                               {clientLog.calllog_count}
                             </div>
                           </div>
 
-                            <div className="flex flex-col items-start justify-between gap-2 mt-5">
+                            <div className="flex flex-col gap-2 justify-between items-start mt-5">
                                 <p className="text-xl font-semibold">{clientLog?.client?.client_name}</p>
 
-                                <div className="flex w-full flex-row items-start justify-between">
-                                    <div className="flex flex-col items-start justify-start gap-1">
+                                <div className="flex flex-row justify-between items-start w-full">
+                                    <div className="flex flex-col gap-1 justify-start items-start">
                                         <p className="text-sm font-semibold">Status: {clientLog?.status==="Active"?"In progress":clientLog.status}</p>
                                       
                                     
@@ -261,7 +269,7 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
   <Link
     to={`/viewticket/${clientLog?.tickets?.[0]?.id}`}
     state={{ ticket: clientLog?.tickets?.[0] }}
-    className="cursor-pointer text-sm font-semibold px-1 bg-grey"
+    className="px-1 text-sm font-semibold cursor-pointer bg-grey"
   >
     {clientLog?.tickets?.[0]?.id && `Ticket Id : ${clientLog?.tickets?.[0]?.id}`}
   </Link>
@@ -270,16 +278,16 @@ export const Clientcardsection = ({ clientProductId, setClientProductId, callLog
 
 
                                     </div>
-                                    <div className="flex flex-col items-end justify-end gap-1">
+                                    <div className="flex flex-col gap-1 justify-end items-end">
                                         <p className="text-sm font-semibold">QR ID:</p>
                                         <p className="text-3xl font-semibold">#{clientLog?.id}</p>
                                     </div>
                                 </div>
                                 {clientLog?.call_support?.call_support_name && (
                                     <Popover className="relative">
-                                        <Popover.Button className="text-md  px-2 font-semibold focus:outline-none">
+                                        <Popover.Button className="px-2 font-semibold text-md focus:outline-none">
                                             <span
-className={` text-white max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap`}
+className={`overflow-hidden text-white whitespace-nowrap max-w-[200px] text-ellipsis`}
                                             >
                                                 Picked by{""}
                                                 {clientLog?.call_support?.call_support_name?.split(" ")[0].length > 6
@@ -297,7 +305,7 @@ className={` text-white max-w-[200px] overflow-hidden text-ellipsis whitespace-n
                                             leaveFrom="opacity-100 translate-y-0"
                                             leaveTo="opacity-0 translate-y-2"
                                         >
-                                            <Popover.Panel className="absolute left-1/2 mt-2 w-max -translate-x-1/2 transform rounded bg-gray-800 px-3 py-1 text-sm text-white shadow-lg">
+                                            <Popover.Panel className="absolute left-1/2 px-3 py-1 mt-2 w-max text-sm text-white bg-gray-800 rounded shadow-lg transform -translate-x-1/2">
                                                 Picked by {clientLog?.call_support?.call_support_name}
                                             </Popover.Panel>
                                         </Transition>

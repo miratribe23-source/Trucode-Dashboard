@@ -16,19 +16,22 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
         fullName: "",
         email: "",
         phone: "",
+        password: "",
+        confirmPassword: "",
+
     });
 
     const [errors, setErrors] = useState({});
-    // const [showPassword, setShowPassword] = useState(false);
-    // const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const validateForm = () => {
         let newErrors = {};
         if (!formData.fullName.trim()) newErrors.fullName = "Full name is required.";
         if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Invalid email format.";
         if (!/^\d{10}$/.test(formData.phone)) newErrors.phone = "Invalid phone number.";
-        // if (formData.password.length < 6) newErrors.password = "Password must be at least 6 characters.";
-        // if (formData.confirmPassword !== formData.password) newErrors.confirmPassword = "Passwords do not match.";
+        if (formData.password.length < 6) newErrors.password = "Password must be at least 6 characters.";
+        if (formData.confirmPassword !== formData.password) newErrors.confirmPassword = "Passwords do not match.";
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -43,8 +46,8 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                 email: formData.email,
                 mobile_number: formData.phone,
                 password: formData.password,
-                status:1
-                // password_confirmation : formData.confirmPassword
+                status:1,
+                password_confirmation : formData.confirmPassword
             };
             console.log("Formatted Data successfully--->", formData);
             const response = await editSupportAPI(data, id);
@@ -70,6 +73,9 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                 fullName: "",
                 email: "",
                 phone: "",
+                password: "",
+                confirmPassword: "",
+
             });
         }
     };
@@ -84,7 +90,9 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                 fullName: response.data.call_support_name,
                 email: response.data.email,
                 phone: response.data.mobile_number,
-                password: response.data.password
+                password: response.data.password,
+                confirmPassword: response.data.password_confirmation
+
             });
         }
     };
@@ -94,24 +102,24 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
     return (
         <>
             {isOpen && (
-        <div className="fixed inset-0 flex h-full w-screen items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm z-50 p-4">
+        <div className="flex fixed inset-0 z-50 justify-center items-center p-4 w-screen h-full bg-black bg-opacity-50 backdrop-blur-sm">
                     <motion.div
                         initial={{ opacity: 0, scale: 0.7 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.7 }}
                         transition={{ type: "spring", stiffness: 200, damping: 15 }}
-                        className="relative w-full max-w-lg rounded-lg bg-white p-6 shadow-lg"
+                        className="relative p-6 w-full max-w-lg bg-white rounded-lg shadow-lg"
                     >
                         <button
                             onClick={() => {
                                 setIsOpen(false);
                                 setCurrentSupportId(null);
                             }}
-                            className="absolute -right-3 -top-3 rounded-md bg-white p-2 text-gray-800 shadow-md transition-all duration-200 hover:scale-105 hover:shadow-xl"
+                            className="absolute -top-3 -right-3 p-2 text-gray-800 bg-white rounded-md shadow-md transition-all duration-200 hover:scale-105 hover:shadow-xl"
                         >
                             <IoMdClose />
                         </button>
-                        <h2 className="mb-5 text-center text-xl font-medium text-gray-800">Edit Support</h2>
+                        <h2 className="mb-5 text-xl font-medium text-center text-gray-800">Edit Support</h2>
 
                         {/* Added onSubmit to form */}
                         <form
@@ -124,7 +132,7 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                                 <label className="block text-sm text-gray-600">Full Name</label>
                                 <input
                                     type="text"
-                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                    className="px-3 py-2 w-full text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary"
                                     placeholder="Enter full name"
                                     value={formData.fullName}
                                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
@@ -137,7 +145,7 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                                 <label className="block text-sm text-gray-600">Email</label>
                                 <input
                                     type="email"
-                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                    className="px-3 py-2 w-full text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary"
                                     placeholder="Enter email"
                                     value={formData.email}
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -148,7 +156,7 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                                     <label className="block text-sm text-gray-600">Mobile Number</label>
                                     <input
                                         type="tel"
-                                        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                        className="px-3 py-2 w-full text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary"
                                         placeholder="Enter phone number"
                                         value={formData.phone}
                                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -158,12 +166,12 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                           
 
                             {/* Password & Confirm Password */}
-                            {/* <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="relative">
                                     <label className="block text-sm text-gray-600">Password</label>
                                     <input
                                         type={showPassword ? "text" : "password"}
-                                        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                        className="px-3 py-2 w-full text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary"
                                         placeholder="Enter password"
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -182,7 +190,7 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                                     <label className="block text-sm text-gray-600">Confirm Password</label>
                                     <input
                                         type={showConfirmPassword ? "text" : "password"}
-                                        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                                        className="px-3 py-2 w-full text-sm rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary"
                                         placeholder="Confirm password"
                                         value={formData.confirmPassword}
                                         onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
@@ -196,19 +204,19 @@ const SupportEdit = ({ isOpen, setIsOpen, currentSupportId, setCurrentSupportId 
                                     </button>
                                     {errors.confirmPassword && <p className="text-xs text-red-500">{errors.confirmPassword}</p>}
                                 </div>
-                            </div> */}
+                            </div>
 
                             {/* Buttons */}
-                            <div className="mt-4 flex justify-center gap-4">
+                            <div className="flex gap-4 justify-center mt-4">
                                 <button
                                     type="submit"
-                                    className="rounded-md bg-primary px-4 py-2 text-white"
+                                    className="px-4 py-2 text-white rounded-md bg-primary"
                                 >
                                     Edit
                                 </button>
                                 <button
                                     type="button"
-                                    className="rounded-md bg-gray-300 px-4 py-2 text-gray-700"
+                                    className="px-4 py-2 text-gray-700 bg-gray-300 rounded-md"
                                     onClick={() => {
                                         setIsOpen(false);
                                         setCurrentSupportId(null);

@@ -2,7 +2,10 @@
 export const baseUrl = "https://projects.tribeappsoft.in/TrucodePhase6/public";
 export const fielUrl = "https://projects.tribeappsoft.in/TrucodePhase6/public/";
 
-// export const baseUrl = "http://192.168.1.56:8000";
-// export const fielUrl = "http://192.168.1.56:8000/";
+
+
+
+// export const baseUrl = "http://172.18.176.1:8000";
+// export const fielUrl = "http://172.18.176.1:8000/";
 
 
